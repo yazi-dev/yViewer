@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>yViewer • Uzak Masaüstü</title>
+<style>
+  :root{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#e9f0fa;background:#070b12}
+  *{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+  header{height:66px;flex:none;padding:0 22px;display:flex;align-items:center;justify-content:space-between;background:#111a29;border-bottom:1px solid #253247;gap:14px}
+  .brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:750;letter-spacing:-.5px}
+  .logo{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#3975e7;box-shadow:0 0 26px #3975e755}
+  .meta{display:flex;align-items:center;gap:10px;font-size:13px;color:#9badc7}
+  #dot{width:8px;height:8px;border-radius:50%;background:#f0ad58;box-shadow:0 0 12px #f0ad58}
+  button{font:inherit;color:#dce8fa;background:#1c2a40;border:1px solid #334762;border-radius:9px;padding:9px 13px;cursor:pointer;white-space:nowrap}
+  button:hover{background:#293d5c}button:active{transform:translateY(1px)}
+  main{flex:1;display:flex;min-height:0;flex-direction:column}
+  .toolbar{height:54px;flex:none;display:flex;align-items:center;gap:8px;padding:0 17px;border-bottom:1px solid #243247;background:#101824;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .toolbar::-webkit-scrollbar{display:none}
+  .toolbar .sep{width:1px;height:25px;background:#31415a;margin:0 5px;flex:none}
+  .toolbar button,.toolbar select{font-size:12px;padding:7px 10px}
+  .toolbar select{font:inherit;color:#dce8fa;background:#1c2a40;border:1px solid #334762;border-radius:9px;max-width:150px}
+  #stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at center,#172235,#070b12 70%)}
+  #screen{display:none;max-width:100%;max-height:100%;object-fit:contain;cursor:crosshair;user-select:none;-webkit-user-drag:none;touch-action:none;box-shadow:0 22px 70px #0009}
+  #empty{display:grid;place-items:center;text-align:center;color:#9badc7;gap:12px;padding:20px}
+  #empty strong{font-size:21px;color:#e9f0fa}
+  #kbd{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);background:#142037;box-shadow:0 8px 30px #0009;border:1px solid #3b5170;border-radius:12px;padding:12px;display:none;gap:8px;max-width:95vw;overflow-x:auto}
+  #kbd input{background:#0b1322;color:white;border:1px solid #435875;border-radius:8px;padding:8px;min-width:140px}
+  .files-panel{position:absolute;z-index:5;top:18px;right:18px;width:min(360px,calc(100vw - 36px));max-height:calc(100% - 36px);overflow:auto;background:#142037;border:1px solid #3b5170;border-radius:14px;box-shadow:0 18px 55px #000c;padding:17px}
+  .files-panel[hidden]{display:none}.files-panel h2{font-size:17px;margin:0 0 8px}.files-panel p{font-size:12px;color:#9badc7;line-height:1.4}
+  .file-row{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #2c3b55;padding:10px 0;gap:10px;font-size:12px}
+  .file-row a{color:#8cb9ff;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-row small{color:#8295b1;white-space:nowrap}
+  #fileInput{max-width:100%;margin:9px 0;color:#b8c9e2;font-size:12px}
+  #fileInput::file-selector-button{border:1px solid #435875;border-radius:8px;background:#263b59;color:#e9f0fa;padding:8px 11px;margin-right:10px;cursor:pointer}
+  .zoom-controls{position:absolute;right:16px;bottom:16px;display:flex;gap:5px;background:#142037e8;border:1px solid #354a67;border-radius:11px;padding:5px;box-shadow:0 8px 25px #0008}
+  .zoom-controls button{padding:7px 10px;font-size:12px}.zoom-controls button.active{background:#3975e7;border-color:#3975e7;color:white}
+  #clipboardPanel textarea{width:100%;min-height:130px;background:#0b1322;border:1px solid #435875;color:#e9f0fa;border-radius:8px;padding:10px;resize:vertical;font:inherit}
+  #clipboardPanel .actions{display:flex;gap:8px;margin-top:10px}
+  footer{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 17px;color:#7385a0;background:#0e1521;font-size:11px;border-top:1px solid #243247}
+  @media(max-width:700px){header{height:56px;padding:0 12px}.brand{font-size:16px}.meta{font-size:11px}.toolbar{padding:0 9px}.toolbar button{padding:7px 9px}footer span:last-child{display:none}}
+  :root{font-family:"Segoe UI",Inter,system-ui,sans-serif;color:#eaf1f6;background:#0b111b}
+  header{height:70px;background:#101b29;border-color:#243546;padding:0 24px}
+  .brand{gap:13px;font-size:18px;letter-spacing:-.4px}.logo{width:38px;height:38px;background:transparent;box-shadow:none;border-radius:10px}
+  .logo svg{display:block;width:38px;height:38px}
+  .meta{gap:12px}.meta #status{color:#c4d2df;font-weight:600}.meta #dot{width:7px;height:7px}
+  button{background:#1b2b3d;border:1px solid #31465c;border-radius:9px;color:#e4edf4;transition:background .15s,border-color .15s,transform .15s}
+  button:hover{background:#27445a;border-color:#4c7791}
+  #fullscreen{background:transparent;padding:9px 15px}
+  #language{background:transparent;padding:9px 10px;color:#abd5e5}
+  .toolbar{height:60px;background:#111c2a;border-color:#243546;gap:7px;padding:0 24px}
+  .toolbar button,.toolbar select{min-height:34px;font-size:12px;font-weight:600;padding:7px 11px}
+  .toolbar button{background:#1b2b3d}.toolbar button:hover{background:#2d4c62}
+  .toolbar select{background:#1b2b3d;border:1px solid #31465c;color:#e4edf4;border-radius:9px}
+  .toolbar .sep{background:#33495e;height:20px;margin:0 7px}
+  #stage{background-color:#0b111b;background-image:linear-gradient(#ffffff05 1px,transparent 1px),linear-gradient(90deg,#ffffff05 1px,transparent 1px);background-size:30px 30px}
+  #screen{box-shadow:0 24px 68px #000b;border:1px solid #33485b}
+  #empty{display:grid;place-content:center;gap:11px;max-width:430px;padding:36px 40px;border:1px solid #344a5f;border-radius:18px;background:#142232ee;box-shadow:0 24px 60px #0007}
+  #empty strong{font-size:22px;letter-spacing:-.3px}#empty span{font-size:13px;line-height:1.6;color:#aabdd0}
+  .empty-mark{width:54px;height:54px;border:1px solid #41647a;border-radius:14px;display:grid;place-items:center;margin:0 auto 12px;color:#8ad7e9;font-size:26px}
+  .files-panel{background:#172739;border-color:#3a5269;border-radius:16px;padding:22px;box-shadow:0 28px 70px #000c}
+  .files-panel h2{font-size:20px;letter-spacing:-.3px}.files-panel p{font-size:13px;line-height:1.55}
+  .zoom-controls{background:#172739f2;border-color:#3a5269;border-radius:12px;padding:6px;right:20px;bottom:20px}
+  .zoom-controls button.active{background:#348aaa;border-color:#348aaa}
+  footer{height:31px;background:#101b29;border-color:#243546;color:#8298aa}
+  @media(max-width:700px){header{height:58px;padding:0 12px}.toolbar{padding:0 10px}.meta{gap:6px}#fullscreen{padding:7px 9px}.brand{font-size:15px}.logo,.logo svg{width:32px;height:32px}#empty{margin:18px;padding:26px}.empty-mark{margin-bottom:6px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="17" fill="#122536"/><rect x="10" y="14" width="44" height="32" rx="6" fill="#1c4053" stroke="#74d7e9" stroke-width="3"/><path d="M22 30h19m-7-7 7 7-7 7" fill="none" stroke="#eefbff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><path d="M32 46v6m-9 0h18" fill="none" stroke="#74d7e9" stroke-linecap="round" stroke-width="3"/></svg></span>yViewer</div><div class="meta"><span id="dot"></span><span id="status">Bağlanıyor…</span><button id="language" aria-label="Change language">EN</button><button id="fullscreen">Tam ekran</button></div></header>
+<main><div class="toolbar"><select id="displays" aria-label="Monitör seç"></select><select id="quality" aria-label="Görüntü kalitesi"><option value="0">Akıcı</option><option value="1" selected>Dengeli</option><option value="2">Net</option></select><div class="sep"></div><button id="keyboard">⌨ Klavye</button><button id="audio">Sesi aç</button><button id="rightClick">Sağ tık</button><button id="scrollUp">↑ Kaydır</button><button id="scrollDown">↓ Kaydır</button><button id="clipboard">Pano</button><button id="files">Dosyalar</button><button id="escape">Esc</button><button id="tab">Tab</button><button id="windows">Win</button><div class="sep"></div><button id="wake" hidden>PC'yi uyandır</button><button id="reconnect">Yeniden bağlan</button></div>
+<div id="stage" tabindex="0"><div id="empty"><div class="empty-mark">⌁</div><strong>Uzak masaüstü açılıyor</strong><span>Bu pencereyi seçerek klavye ve fareyi kullanabilirsin.</span></div><img id="screen" alt="Uzak bilgisayar ekranı"><div class="zoom-controls"><button id="zoomOut" title="Uzaklaştır">−</button><button id="zoomIn" title="Yakınlaştır">+</button><button id="zoomFit" title="Ekrana sığdır">Sığdır</button><button id="panMode" title="Büyütülmüş görüntüyü gezdir">Gezdir</button></div><div id="kbd"><input id="text" placeholder="Metin yaz ve Enter'a bas"><button id="sendtext">Gönder</button><button id="closekbd">Kapat</button></div><div id="filesPanel" class="files-panel" hidden><h2>Dosya aktarımı</h2><p>Dosyalar uzak PC'deki yViewer aktarım klasörüne kaydedilir. En fazla 100 MB.</p><input id="fileInput" type="file" multiple><p id="fileStatus"></p><div id="fileList"></div></div><div id="clipboardPanel" class="files-panel" hidden><h2>Pano</h2><p>Metni uzak bilgisayarın panosundan al veya panosuna gönder.</p><textarea id="clipboardText" placeholder="Pano metni"></textarea><div class="actions"><button id="readClipboard">Uzak panoyu oku</button><button id="writeClipboard">Uzağa kopyala</button></div><p id="clipboardStatus"></p></div></div></main>
+<footer><span>Özel ağ bağlantısı • Bağlantı anahtarını paylaşma</span><span>yViewer · Windows</span></footer>
+<script>
+let key=new URLSearchParams(location.search).get('key');
+try{if(key){sessionStorage.setItem('yviewer-key',key);history.replaceState(null,'',location.pathname)}else key=sessionStorage.getItem('yviewer-key')}catch{}
+let language=localStorage.getItem('yviewer-language')||(navigator.language.toLowerCase().startsWith('tr')?'tr':'en');
+const t=(tr,en)=>language==='tr'?tr:en;
+function localize(){
+  document.documentElement.lang=language;
+  const labels={fullscreen:['Tam ekran','Full screen'],keyboard:['⌨ Klavye','⌨ Keyboard'],rightClick:['Sağ tık','Right click'],scrollUp:['↑ Kaydır','↑ Scroll'],scrollDown:['↓ Kaydır','↓ Scroll'],clipboard:['Pano','Clipboard'],files:['Dosyalar','Files'],escape:['Esc','Esc'],tab:['Tab','Tab'],windows:['Win','Win'],reconnect:['Yeniden bağlan','Reconnect'],zoomFit:['Sığdır','Fit'],panMode:['Gezdir','Pan'],sendtext:['Gönder','Send'],closekbd:['Kapat','Close'],readClipboard:['Uzak panoyu oku','Read remote'],writeClipboard:['Uzağa kopyala','Copy to remote'],wake:["PC'yi uyandır",'Wake PC']};
+  for(const [id,value] of Object.entries(labels))document.getElementById(id).textContent=t(...value);
+  const qs=document.querySelector('#quality').options;qs[0].text=t('Akıcı','Fast');qs[1].text=t('Dengeli','Balanced');qs[2].text=t('Net','Sharp');
+  document.querySelector('#filesPanel h2').textContent=t('Dosya aktarımı','File transfer');
+  document.querySelector('#filesPanel p').textContent=t("Dosyalar uzak PC'deki yViewer aktarım klasörüne kaydedilir. En fazla 100 MB.",'Files are saved to the yViewer Transfers folder on the remote PC. Maximum 100 MB.');
+  document.querySelector('#clipboardPanel h2').textContent=t('Pano','Clipboard');
+  document.querySelector('#clipboardPanel p').textContent=t('Metni uzak bilgisayarın panosundan al veya panosuna gönder.','Read text from or send text to the remote clipboard.');
+  document.querySelector('#clipboardText').placeholder=t('Pano metni','Clipboard text');
+  document.querySelector('#text').placeholder=t("Metin yaz ve Enter'a bas",'Type text and press Enter');
+  document.querySelector('#empty strong').textContent=t('Uzak masaüstü açılıyor','Opening remote desktop');
+  document.querySelector('#empty span').textContent=t('Bu pencereyi seçerek klavye ve fareyi kullanabilirsin.','Select this window to use the keyboard and mouse.');
+  document.querySelector('footer span:first-child').textContent=t('Özel ağ bağlantısı • Bağlantı anahtarını paylaşma','Private network • Keep your access key private');
+  document.querySelector('#language').textContent=language==='tr'?'EN':'TR';
+  document.querySelector('#audio').textContent=audioWanted?t('Sesi kapat','Mute audio'):t('Sesi aç','Enable audio');
+}
+document.querySelector('#language').onclick=()=>{language=language==='tr'?'en':'tr';localStorage.setItem('yviewer-language',language);localize()};
+const screen=document.querySelector('#screen'),stage=document.querySelector('#stage'),empty=document.querySelector('#empty');
+const status=document.querySelector('#status'),dot=document.querySelector('#dot');
+let ws,lastFrameUrl,lastMove=0,heldButton=null,frameCount=0,frameWindow=performance.now(),retryTimer,retryCount=0,leaving=false,cursorPos={x:.5,y:.5};
+let zoom=1,panX=0,panY=0,panMode=false,panStart=null;
+let audioSocket,audioContext,audioRate=32000,nextAudioTime=0,audioWanted=false,audioRetry;
+localize();
+const heldKeys=new Set();
+function applyView(){
+  const maxX=Math.max(0,(screen.offsetWidth*zoom-stage.clientWidth)/2),maxY=Math.max(0,(screen.offsetHeight*zoom-stage.clientHeight)/2);
+  panX=Math.max(-maxX,Math.min(maxX,panX));panY=Math.max(-maxY,Math.min(maxY,panY));
+  screen.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;
+  screen.style.cursor=panMode&&zoom>1?'grab':'crosshair';
+  document.querySelector('#panMode').classList.toggle('active',panMode);
+}
+function setZoom(value){zoom=Math.max(1,Math.min(3,value));if(zoom===1){panX=0;panY=0;panMode=false}applyView()}
+screen.onload=applyView;window.addEventListener('resize',applyView);
+document.querySelector('#zoomIn').onclick=()=>setZoom(zoom+.25);
+document.querySelector('#zoomOut').onclick=()=>setZoom(zoom-.25);
+document.querySelector('#zoomFit').onclick=()=>setZoom(1);
+document.querySelector('#panMode').onclick=()=>{if(zoom===1)zoom=1.5;panMode=!panMode;applyView()};
+function setStatus(text,ok){status.textContent=text;dot.style.background=ok?'#43da9a':'#f0ad58';dot.style.boxShadow=`0 0 12px ${ok?'#43da9a':'#f0ad58'}`}
+function send(data){if(ws?.readyState===1)ws.send(JSON.stringify(data))}
+function connect(){
+  clearTimeout(retryTimer);
+  const previous=ws;
+  if(previous){previous.onclose=null;previous.onerror=null;previous.close()}
+  setStatus(t('Bağlanıyor…','Connecting…'),false);
+  const socket=new WebSocket(`${location.protocol==='https:'?'wss:':'ws:'}//${location.host}/stream?key=${encodeURIComponent(key)}`);
+  ws=socket;socket.binaryType='blob';
+  socket.onopen=()=>{if(socket!==ws)return;retryCount=0;frameCount=0;frameWindow=performance.now();setStatus(t('Bağlandı','Connected'),true);send({type:'quality',id:Number(document.querySelector('#quality').value)});send({type:'display',id:Number(document.querySelector('#displays').value||0)});stage.focus()};
+  socket.onmessage=e=>{if(socket!==ws)return;const old=lastFrameUrl;lastFrameUrl=URL.createObjectURL(e.data);screen.src=lastFrameUrl;if(old)setTimeout(()=>URL.revokeObjectURL(old),1000);screen.style.display='block';empty.style.display='none';frameCount++;let now=performance.now();if(now-frameWindow>1500){setStatus(`${t('Bağlandı','Connected')} · ${Math.round(frameCount*1000/(now-frameWindow))} FPS`,true);frameCount=0;frameWindow=now}};
+  socket.onclose=()=>{if(socket!==ws||leaving)return;screen.style.display='none';empty.style.display='grid';const seconds=Math.min(10,2**Math.min(retryCount++,4));empty.querySelector('strong').textContent=t(`Bağlantı kesildi · ${seconds} sn sonra yeniden denenecek`,`Connection lost · retrying in ${seconds} s`);setStatus(t('Yeniden bağlanacak','Reconnecting'),false);retryTimer=setTimeout(connect,seconds*1000)};
+  socket.onerror=()=>{if(socket===ws)setStatus(t('Bağlantı hatası','Connection error'),false)}
+}
+window.addEventListener('beforeunload',()=>{leaving=true;clearTimeout(retryTimer);clearTimeout(audioRetry);ws?.close();audioSocket?.close();audioContext?.close();if(lastFrameUrl)URL.revokeObjectURL(lastFrameUrl)});
+function connectAudio(){
+  if(!audioWanted||!audioContext)return;
+  const socket=new WebSocket(`${location.protocol==='https:'?'wss:':'ws:'}//${location.host}/audio?key=${encodeURIComponent(key)}`);
+  audioSocket=socket;socket.binaryType='arraybuffer';
+  socket.onopen=()=>{if(socket!==audioSocket)return;document.querySelector('#audio').textContent=t('Sesi kapat','Mute audio');nextAudioTime=0};
+  socket.onmessage=e=>{
+    if(socket!==audioSocket||!audioWanted)return;
+    if(typeof e.data==='string'){try{const message=JSON.parse(e.data);if(message.type==='format')audioRate=message.sampleRate;if(message.type==='error'){document.querySelector('#audio').textContent=t('Ses kullanılamıyor','Audio unavailable');audioWanted=false;socket.close();audioContext?.close();audioContext=null}}catch{}return}
+    const pcm=new DataView(e.data),frames=Math.floor(pcm.byteLength/2);if(!frames)return;
+    const buffer=audioContext.createBuffer(1,frames,audioRate),samples=buffer.getChannelData(0);
+    for(let i=0;i<frames;i++)samples[i]=pcm.getInt16(i*2,true)/32768;
+    const source=audioContext.createBufferSource();source.buffer=buffer;source.connect(audioContext.destination);
+    if(nextAudioTime<audioContext.currentTime||nextAudioTime-audioContext.currentTime>.6)nextAudioTime=audioContext.currentTime+.09;
+    source.start(nextAudioTime);nextAudioTime+=frames/audioRate;
+  };
+  socket.onclose=()=>{if(socket!==audioSocket||!audioWanted||leaving)return;document.querySelector('#audio').textContent=t('Ses yeniden bağlanıyor','Audio reconnecting');audioRetry=setTimeout(connectAudio,1500)};
+}
+document.querySelector('#audio').onclick=async()=>{
+  const button=document.querySelector('#audio');
+  if(audioWanted){audioWanted=false;clearTimeout(audioRetry);audioSocket?.close();await audioContext?.close();audioContext=null;button.textContent=t('Sesi aç','Enable audio');return}
+  try{audioContext=new (window.AudioContext||window.webkitAudioContext)();await audioContext.resume();audioWanted=true;button.textContent=t('Ses bağlanıyor','Connecting audio');connectAudio()}
+  catch{button.textContent=t('Ses kullanılamıyor','Audio unavailable')}
+};
+fetch(`/displays?key=${encodeURIComponent(key)}`).then(r=>r.json()).then(displays=>{
+  const select=document.querySelector('#displays');
+  select.innerHTML='';
+  for(const d of displays){const option=document.createElement('option');option.value=d.id;option.textContent=`${d.name} · ${d.width}×${d.height}`;select.append(option)}
+  select.onchange=()=>send({type:'display',id:Number(select.value)});
+}).catch(()=>{});
+document.querySelector('#quality').onchange=e=>send({type:'quality',id:Number(e.target.value)});
+fetch(`/wake-info?key=${encodeURIComponent(key)}`).then(r=>r.json()).then(info=>{document.querySelector('#wake').hidden=!info.configured}).catch(()=>{});
+document.querySelector('#wake').onclick=async()=>{
+  const button=document.querySelector('#wake');button.disabled=true;button.textContent=t('Gönderiliyor…','Sending…');
+  try{const response=await fetch(`/wake?key=${encodeURIComponent(key)}`,{method:'POST'});if(!response.ok)throw Error(t('Gönderilemedi','Could not send'));button.textContent=t('Paket gönderildi','Packet sent')}
+  catch{button.textContent=t('Uyandırma hatası','Wake failed')}
+  setTimeout(()=>{button.disabled=false;button.textContent=t("PC'yi uyandır",'Wake PC')},3000)
+};
+function pos(e){let r=screen.getBoundingClientRect();cursorPos={x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};return cursorPos}
+screen.addEventListener('pointermove',e=>{if(panStart){panX+=e.clientX-panStart.x;panY+=e.clientY-panStart.y;panStart={x:e.clientX,y:e.clientY};applyView();return}if(Date.now()-lastMove<20)return;lastMove=Date.now();send({type:'move',...pos(e)})});
+screen.addEventListener('pointerdown',e=>{e.preventDefault();screen.setPointerCapture(e.pointerId);if(panMode&&zoom>1){panStart={x:e.clientX,y:e.clientY};screen.style.cursor='grabbing';return}heldButton=e.button;send({type:'button',...pos(e),button:e.button,down:true});stage.focus()});
+screen.addEventListener('pointerup',e=>{e.preventDefault();if(panStart){panStart=null;applyView();return}heldButton=null;send({type:'button',...pos(e),button:e.button,down:false})});
+screen.addEventListener('lostpointercapture',e=>{if(panStart){panStart=null;applyView();return}if(heldButton!==null){send({type:'button',...pos(e),button:heldButton,down:false});heldButton=null}});
+screen.addEventListener('contextmenu',e=>e.preventDefault());
+screen.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey)setZoom(zoom+(e.deltaY<0?.25:-.25));else send({type:'wheel',delta:Math.round(e.deltaY)})},{passive:false});
+stage.addEventListener('keydown',e=>{if(e.target.closest('#filesPanel,#clipboardPanel,#kbd'))return;if(e.key==='F5'||e.key==='F11')return;e.preventDefault();if(e.key.length===1&&!e.ctrlKey&&!e.altKey&&!e.metaKey){send({type:'text',text:e.key});return}heldKeys.add(e.code);send({type:'key',code:e.code,down:true})});
+stage.addEventListener('keyup',e=>{if(e.target.closest('#filesPanel,#clipboardPanel,#kbd')||e.key.length===1&&!e.ctrlKey&&!e.altKey&&!e.metaKey)return;e.preventDefault();heldKeys.delete(e.code);send({type:'key',code:e.code,down:false})});
+window.addEventListener('blur',()=>{for(const code of heldKeys)send({type:'key',code,down:false});heldKeys.clear();if(heldButton!==null){send({type:'button',...cursorPos,button:heldButton,down:false});heldButton=null}});
+function tap(code){send({type:'key',code,down:true});setTimeout(()=>send({type:'key',code,down:false}),70)}
+document.querySelector('#rightClick').onclick=()=>{const p={...cursorPos};send({type:'button',...p,button:2,down:true});setTimeout(()=>send({type:'button',...p,button:2,down:false}),70)};
+document.querySelector('#scrollUp').onclick=()=>send({type:'wheel',delta:-240});
+document.querySelector('#scrollDown').onclick=()=>send({type:'wheel',delta:240});
+document.querySelector('#escape').onclick=()=>tap('Escape');document.querySelector('#tab').onclick=()=>tap('Tab');document.querySelector('#windows').onclick=()=>tap('MetaLeft');
+document.querySelector('#fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen();
+document.querySelector('#reconnect').onclick=connect;
+document.querySelector('#keyboard').onclick=()=>{document.querySelector('#kbd').style.display='flex';document.querySelector('#text').focus()};
+document.querySelector('#closekbd').onclick=()=>{document.querySelector('#kbd').style.display='none';stage.focus()};
+document.querySelector('#sendtext').onclick=()=>{let input=document.querySelector('#text');const chars=[...input.value];for(let i=0;i<chars.length;i+=500)send({type:'text',text:chars.slice(i,i+500).join('')});input.value='';stage.focus()};
+document.querySelector('#text').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();document.querySelector('#sendtext').click()}};
+async function refreshFiles(){
+  const list=document.querySelector('#fileList');list.textContent=t('Yükleniyor…','Loading…');
+  try{const response=await fetch(`/files?key=${encodeURIComponent(key)}`);if(!response.ok)throw Error(t('Dosyalar alınamadı','Could not load files'));const files=await response.json();list.textContent='';if(!files.length){list.textContent=t('Henüz dosya yok.','No files yet.');return}
+    for(const file of files){const row=document.createElement('div');row.className='file-row';const a=document.createElement('a');a.href=`/files/get?key=${encodeURIComponent(key)}&name=${encodeURIComponent(file.name)}`;a.textContent=file.name;a.download=file.name;const size=document.createElement('small');size.textContent=`${(file.size/1024).toFixed(1)} KB`;row.append(a,size);list.append(row)}}
+  catch(error){list.textContent=error.message}
+}
+document.querySelector('#files').onclick=()=>{const panel=document.querySelector('#filesPanel');panel.hidden=!panel.hidden;document.querySelector('#clipboardPanel').hidden=true;if(!panel.hidden)refreshFiles();else stage.focus()};
+document.querySelector('#fileInput').onchange=async e=>{const state=document.querySelector('#fileStatus');for(const file of e.target.files){if(file.size>100*1024*1024){state.textContent=`${file.name}: ${t('100 MB sınırını aşıyor','exceeds the 100 MB limit')}`;continue}state.textContent=`${file.name} ${t('yükleniyor…','uploading…')}`;try{const response=await fetch(`/files/upload?key=${encodeURIComponent(key)}&name=${encodeURIComponent(file.name)}`,{method:'POST',body:file});if(!response.ok)throw Error(`HTTP ${response.status}`);state.textContent=`${file.name} ${t('kaydedildi','saved')}`}catch(error){state.textContent=`${file.name}: ${error.message}`}}e.target.value='';refreshFiles()};
+document.querySelector('#clipboard').onclick=()=>{const panel=document.querySelector('#clipboardPanel');panel.hidden=!panel.hidden;document.querySelector('#filesPanel').hidden=true;if(panel.hidden)stage.focus()};
+document.querySelector('#readClipboard').onclick=async()=>{const state=document.querySelector('#clipboardStatus');try{const response=await fetch(`/clipboard?key=${encodeURIComponent(key)}`);if(!response.ok)throw Error(`HTTP ${response.status}`);document.querySelector('#clipboardText').value=(await response.json()).text;state.textContent=t('Uzak pano alındı','Remote clipboard loaded')}catch(error){state.textContent=error.message}};
+document.querySelector('#writeClipboard').onclick=async()=>{const state=document.querySelector('#clipboardStatus');try{const response=await fetch(`/clipboard?key=${encodeURIComponent(key)}`,{method:'POST',body:document.querySelector('#clipboardText').value});if(!response.ok)throw Error(`HTTP ${response.status}`);state.textContent=t('Uzak panoya kopyalandı','Copied to remote clipboard')}catch(error){state.textContent=error.message}};
+connect();
+</script>
+</body></html>

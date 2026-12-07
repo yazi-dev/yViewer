@@ -1,0 +1,19 @@
+/target/
+/dist/
+/release/
+/bin/
+/obj/
+/.vs/
+/.idea/
+*.user
+*.pdb
+
+# Local .NET prototype; the published application is Rust.
+/Program.cs
+/HostUi.cs
+/AudioStream.cs
+/yViewer.csproj
+/THIRD_PARTY_LICENSES.md
+/tools/make-icon.mjs
+/tests/input.mjs
+/tests/inputfixture/
