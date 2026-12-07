@@ -17,3 +17,11 @@
 /tools/make-icon.mjs
 /tests/input.mjs
 /tests/inputfixture/
+
+# Local development plans and agent guidance; do not publish these files.
+/ROADMAP.md
+/ARCHITECTURE.md
+/DEVELOPMENT.md
+/PERFORMANCE.md
+/CLAUDE.md
+/AGENTS.md
