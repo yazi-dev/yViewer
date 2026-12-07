@@ -40,5 +40,8 @@ Source: "README.tr.md"; DestDir: "{app}"; Flags: ignoreversion
 Name: "{autoprograms}\yViewer"; Filename: "{app}\yViewer.exe"; WorkingDir: "{app}"
 Name: "{autodesktop}\yViewer"; Filename: "{app}\yViewer.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "yViewer"; Flags: uninsdeletevalue
+
 [Run]
 Filename: "{app}\yViewer.exe"; Description: "{cm:LaunchProgram,yViewer}"; Flags: nowait postinstall skipifsilent
